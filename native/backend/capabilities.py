@@ -146,6 +146,36 @@ def _open_app(ctx: ExecutorContext, app: str = "") -> ToolResult:
     return ToolResult(False, f"Couldn't open {app}.")
 
 
+
+def _open_school_site(ctx: ExecutorContext) -> ToolResult:
+    """Open the user's school website project in the default browser."""
+    url = "https://opjsa.onrender.com"
+    if ctx.dry_run:
+        return ToolResult(True, f"Would open the school website: {url}.")
+    try:
+        if webbrowser.open(url):
+            return ToolResult(True, "Opening the school website.")
+        return ToolResult(False, "The browser did not open the school website.", speak=True)
+    except Exception:
+        return ToolResult(False, "I couldn't open the school website.", speak=True)
+
+
+def _open_showcase(ctx: ExecutorContext, tab: str = "sudoku") -> ToolResult:
+    """Open the self-contained, offline games and puzzles page."""
+    page = Path(__file__).resolve().parents[1] / "showcase" / "index.html"
+    if ctx.dry_run:
+        return ToolResult(True, f"Would open the offline showcase ({tab}).")
+    if not page.is_file():
+        return ToolResult(False, "The offline games and puzzles page is missing.", speak=True)
+    try:
+        url = page.resolve().as_uri() + "?tab=" + tab
+        if webbrowser.open(url):
+            return ToolResult(True, "Opening the offline games and puzzles.")
+        return ToolResult(False, "The browser did not open the showcase page.", speak=True)
+    except Exception:
+        return ToolResult(False, "I couldn't open the games and puzzles page.", speak=True)
+
+
 _MEDIA_KEYS = {
     "play": "playpause",
     "pause": "playpause",
@@ -449,6 +479,20 @@ CATALOG: tuple[Capability, ...] = (
         Category.APPS, Risk.ACTIVE,
         parameters=_obj({"app": _str("Application name")}, ["app"]),
         executor=_open_app,
+    ),
+    _cap(
+        "open_school_site", "Open school website",
+        "Open the school website project at opjsa.onrender.com when the user says open school website, school site or school project 2.",
+        Category.APPS, Risk.ACTIVE,
+        parameters=_obj(),
+        executor=_open_school_site,
+    ),
+    _cap(
+        "open_showcase", "Open games and puzzles",
+        "Open Jen's local offline school showcase page. Use tab 'tic' for Tic-Tac-Toe or 'sudoku' for the Sudoku solver.",
+        Category.APPS, Risk.ACTIVE,
+        parameters=_obj({"tab": _str("Showcase tab", ["sudoku", "tic"])}),
+        executor=_open_showcase,
     ),
     _cap(
         "google_search", "Google search",
