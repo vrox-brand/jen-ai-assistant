@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jen | Games & Puzzles</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#263451;--text:#edf3ff;--muted:#9aa9c4;--accent:#77e0c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1b2b49 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:34px 22px 60px}.eyebrow{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:700}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:8px 0}p{color:var(--muted)}.sub{margin:10px 0 26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}.tab,button{border:1px solid var(--line);background:#1a2741;color:var(--text);border-radius:12px;padding:10px 15px;font-weight:600;cursor:pointer}.tab.active,button.primary{background:var(--accent);color:#081b1b;border-color:var(--accent)}
+.panel{background:linear-gradient(145deg,#17223a,#111a2d);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 60px #0005}.panel h2{margin:0 0 4px}.hint{font-size:13px;margin:4px 0 18px}
+.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px;margin:18px 0}
+.cell{aspect-ratio:1;border:1px solid #405171;border-radius:8px;display:grid;place-items:center;font-size:25px;font-weight:700;background:#0e1729}
+input,textarea{background:#0b1426;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;font:inherit;width:100%}
+textarea{min-height:86px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.status{min-height:24px;color:var(--accent);font-size:14px;margin-top:12px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(64px,90px));gap:8px;margin:20px 0}.square{height:82px;font-size:34px;background:#0c172a;border:1px solid #405171;border-radius:12px}.square:disabled{cursor:default}.small{font-size:12px;color:var(--muted)}footer{margin-top:24px;color:#8292ae;font-size:12px}
+@media(max-width:600px){main{padding:24px 14px}.panel{padding:16px}.square{height:68px}}
+</style></head><body><main>
+<div class="eyebrow">JEN · OFFLINE SHOWCASE</div><h1>Games & Puzzles</h1>
+<p class="sub">Two small demonstrations of logic and problem-solving. This page runs locally in your browser; no account or internet connection is needed.</p>
+<div class="tabs"><button class="tab active" data-tab="sudoku">Sudoku Solver</button><button class="tab" data-tab="tic">Tic-Tac-Toe</button></div>
+<section id="sudoku" class="panel"><h2>Sudoku Solver</h2><p class="hint">Enter 81 digits in row order. Use 0 or a dot for an empty square. Example puzzle is preloaded.</p>
+<textarea id="puzzle" spellcheck="false" aria-label="Sudoku puzzle">530070000600195000098000060800060003400803001700020006060000280000419005000080079</textarea>
+<div class="actions"><button class="primary" id="solve">Solve puzzle</button><button id="clear">Clear</button><button id="example">Load example</button></div>
+<div id="solution" class="grid" aria-label="Sudoku solution"></div><div id="sudokuStatus" class="status" role="status"></div>
+<p class="small">Method: recursive backtracking with row, column and 3×3 box constraints.</p></section>
+<section id="tic" class="panel hidden"><h2>Tic-Tac-Toe</h2><p class="hint">You are X. Jen is O. Make a line of three to win.</p>
+<div id="board" class="board" role="group" aria-label="Tic-Tac-Toe board"></div><div class="actions"><button class="primary" id="reset">New game</button></div><div id="ticStatus" class="status" role="status">Your turn — choose a square.</div></section>
+<footer>Built as an educational demo for Jen. Sudoku solving is deterministic; Tic-Tac-Toe uses a minimax opponent.</footer>
+</main><script>
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));}));
+const example='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+const puzzle=document.getElementById('puzzle'),grid=document.getElementById('solution'),status=document.getElementById('sudokuStatus');
+document.getElementById('example').onclick=()=>{puzzle.value=example;grid.replaceChildren();status.textContent='Example loaded.'};
+document.getElementById('clear').onclick=()=>{puzzle.value='';grid.replaceChildren();status.textContent='';};
+function solveSudoku(values){const board=values.slice();const valid=(r,c,n)=>{for(let i=0;i<9;i++){if(board[r*9+i]===n||board[i*9+c]===n)return false;}const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(board[(br+y)*9+bc+x]===n)return false;return true;};function search(){let best=-1,options=null;for(let i=0;i<81;i++)if(board[i]===0){const r=Math.floor(i/9),c=i%9,opts=[];for(let n=1;n<=9;n++)if(valid(r,c,n))opts.push(n);if(!opts.length)return false;if(options===null||opts.length<options.length){best=i;options=opts;if(opts.length===1)break;}}if(best<0)return true;for(const n of options){board[best]=n;if(search())return true;}board[best]=0;return false;}return search()?board:null;}
+document.getElementById('solve').onclick=()=>{const raw=puzzle.value.replace(/[\s,|]/g,'');if(raw.length!==81||!/^[0-9.]+$/.test(raw)){status.textContent='Please enter exactly 81 digits (0 or . for blanks).';return;}const values=[...raw].map(x=>x==='.'?0:Number(x));for(let i=0;i<81;i++)if(values[i]){const n=values[i];values[i]=0;const r=Math.floor(i/9),c=i%9;let conflict=false;for(let k=0;k<9;k++)if(values[r*9+k]===n||values[k*9+c]===n)conflict=true;const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(values[(br+y)*9+bc+x]===n)conflict=true;values[i]=n;if(conflict){status.textContent='This puzzle has a duplicate clue in a row, column or box.';return;}}const solved=solveSudoku(values);grid.replaceChildren();if(!solved){status.textContent='No solution found for this puzzle.';return;}solved.forEach(n=>{const d=document.createElement('div');d.className='cell';d.textContent=n;grid.append(d)});status.textContent='Solved! A valid completed grid is shown above.';};
+const boardEl=document.getElementById('board'),ticStatus=document.getElementById('ticStatus');let cells=Array(9).fill(''),finished=false;
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winner(b){for(const line of wins){const a=line[0],c=line[1],d=line[2];if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];}return b.every(Boolean)?'draw':null;}
+function minimax(b,turn){const w=winner(b);if(w==='O')return 10;if(w==='X')return -10;if(w==='draw')return 0;const scores=[];for(let i=0;i<9;i++)if(!b[i]){b[i]=turn;const score=minimax(b,turn==='O'?'X':'O');b[i]='';scores.push({i,score});}return turn==='O'?Math.max(...scores.map(x=>x.score)):Math.min(...scores.map(x=>x.score));}
+function computer(){let best=-Infinity,choice=-1;for(let i=0;i<9;i++)if(!cells[i]){cells[i]='O';const score=minimax(cells,'X');cells[i]='';if(score>best){best=score;choice=i;}}if(choice>=0)cells[choice]='O';}
+function render(){boardEl.replaceChildren();cells.forEach((v,i)=>{const b=document.createElement('button');b.className='square';b.textContent=v;b.setAttribute('aria-label',v?('Square '+(i+1)+': '+v):('Empty square '+(i+1)));b.disabled=!!v||finished;b.onclick=()=>{if(finished||cells[i])return;cells[i]='X';let w=winner(cells);if(w){finish(w);return;}computer();w=winner(cells);if(w){finish(w);return;}ticStatus.textContent='Your turn — choose a square.';render();};boardEl.append(b);});}
+function finish(w){finished=true;ticStatus.textContent=w==='draw'?'Draw! Start a new game.':w==='X'?'You win! Nice work.':'Jen wins this round. Try again!';render();}
+function reset(){cells=Array(9).fill('');finished=false;ticStatus.textContent='Your turn — choose a square.';render();}
+document.getElementById('reset').onclick=reset;reset();
+</script></body></html>
