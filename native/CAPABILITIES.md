@@ -31,6 +31,16 @@ native/.venv/Scripts/python.exe native/backend/capabilities.py
    the earlier turn is included in the synthesis context. Other follow-ups use
    the recent conversation history.
 
+## School showcase shortcuts
+
+| Spoken command | Result |
+| --- | --- |
+| "open school website", "open school project 2" | Opens the school project website in the default browser (internet required). |
+| "open games", "open Sudoku solver" | Opens the local offline Sudoku Solver page. |
+| "play Tic-Tac-Toe" | Opens the local page directly on its Tic-Tac-Toe tab. |
+
+The local page contains a backtracking Sudoku solver and a minimax Tic-Tac-Toe opponent. Neither demo needs the local language model or an internet connection.
+
 ## Ready commands
 
 | Area | Examples | Tool |
