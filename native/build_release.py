@@ -66,7 +66,7 @@ def stage() -> None:
         STAGE / "backend",
         ignore=shutil.ignore_patterns("*.pdb"),
     )
-    for name in ("LICENSE", "README.md"):
+    for name in ("LICENSE", "README.md", "SHOWCASE.md"):
         source = REPO / name
         if source.is_file():
             shutil.copy2(source, STAGE / name)
