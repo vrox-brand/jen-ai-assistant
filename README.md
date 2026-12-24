@@ -19,6 +19,17 @@
 
 ---
 
+## School showcase additions
+
+This fork adds a focused school-project shortcut and a self-contained offline demo page:
+- Say **"Hey Jen, open school website"** or **"open school project 2"** to open [the school website](https://opjsa.onrender.com).
+- Say **"Hey Jen, open games"** for the offline Sudoku Solver and Tic-Tac-Toe demos.
+- Say **"Hey Jen, play Tic-Tac-Toe"** to open the Tic-Tac-Toe tab directly.
+
+See [SHOWCASE.md](SHOWCASE.md) for the demo guide, project explanation and wake-word limitations. The upstream Jen code and GPL-3.0 license are retained.
+
+---
+
 ## Features
 
 The Rune-based UI for the planned v1 is being developed separately in
