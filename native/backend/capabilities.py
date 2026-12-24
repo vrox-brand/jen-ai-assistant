@@ -162,7 +162,12 @@ def _open_school_site(ctx: ExecutorContext) -> ToolResult:
 
 def _open_showcase(ctx: ExecutorContext, tab: str = "sudoku") -> ToolResult:
     """Open the self-contained, offline games and puzzles page."""
-    page = Path(__file__).resolve().parents[1] / "showcase" / "index.html"
+    module_dir = Path(__file__).resolve().parent
+    candidates = (
+        Path(__file__).resolve().parents[1] / "showcase" / "index.html",
+        module_dir / "showcase" / "index.html",
+    )
+    page = next((candidate for candidate in candidates if candidate.is_file()), candidates[0])
     if ctx.dry_run:
         return ToolResult(True, f"Would open the offline showcase ({tab}).")
     if not page.is_file():
