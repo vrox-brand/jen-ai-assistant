@@ -30,7 +30,7 @@ textarea{min-height:86px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap
 <footer>Built as an educational demo for Jen. Sudoku solving is deterministic; Tic-Tac-Toe uses a minimax opponent.</footer>
 </main><script>
 const tabs=[...document.querySelectorAll('.tab')];
-tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));}));
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));}));const requestedTab=new URLSearchParams(location.search).get('tab');if(requestedTab==='tic')document.querySelector('[data-tab="tic"]').click();
 const example='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
 const puzzle=document.getElementById('puzzle'),grid=document.getElementById('solution'),status=document.getElementById('sudokuStatus');
 document.getElementById('example').onclick=()=>{puzzle.value=example;grid.replaceChildren();status.textContent='Example loaded.'};
