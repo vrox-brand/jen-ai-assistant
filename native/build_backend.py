@@ -18,6 +18,7 @@ REPO = ROOT.parent
 NAME = "jen-backend"
 ENTRY = ROOT / "backend" / "main.py"
 HEY_JEN = REPO / "src-tauri" / "hey_jen.onnx"
+SHOWCASE_PAGE = ROOT / "showcase" / "index.html"
 DIST = ROOT / "dist"
 BUILD = ROOT / "target" / "pyinstaller"
 
@@ -33,6 +34,8 @@ def main() -> int:
         raise SystemExit(f"Backend entry point missing: {ENTRY}")
     if not HEY_JEN.is_file():
         raise SystemExit(f"Wake model missing: {HEY_JEN}")
+    if not SHOWCASE_PAGE.is_file():
+        raise SystemExit(f"Showcase page missing: {SHOWCASE_PAGE}")
 
     command = [
         sys.executable,
@@ -56,6 +59,8 @@ def main() -> int:
         str(REPO / "src-tauri" / "sidecar"),
         "--add-data",
         f"{HEY_JEN};assets",
+        "--add-data",
+        f"{SHOWCASE_PAGE};showcase",
         # These packages carry native DLLs, data files or import-time globals
         # that PyInstaller's static analysis does not reliably follow.
         "--collect-all=faster_whisper",

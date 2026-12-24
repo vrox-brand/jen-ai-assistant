@@ -619,3 +619,16 @@ def test_model_idle_timer_is_cancelled_before_new_work(tmp_path):
     assert timer.finished.is_set()
     runtime._expire(timer)  # A timer already queued before cancellation is stale too.
     runtime.process = None
+
+
+@pytest.mark.parametrize("text,name,arguments", [
+    ("open school website", "open_school_site", {}),
+    ("open school project 2", "open_school_site", {}),
+    ("open games", "open_showcase", {"tab": "sudoku"}),
+    ("open sudoku solver", "open_showcase", {"tab": "sudoku"}),
+    ("play tic tac toe", "open_showcase", {"tab": "tic"}),
+])
+def test_school_showcase_commands_have_deterministic_routes(text, name, arguments):
+    call = fast_route(text)
+    assert call is not None
+    assert (call.name, call.arguments) == (name, arguments)

@@ -288,6 +288,18 @@ _FAILURE_RE = re.compile(
 def fast_route(text: str) -> ToolCall | None:
     """Only complete, unambiguous commands bypass inference; never fuzzy match."""
     normalized = " ".join(text.lower().split()).strip(" .,!?;:")
+    if normalized in {
+        "open school website", "open the school website", "open school site",
+        "open the school site", "open school project 2", "open our school website",
+        "launch school website", "start school website",
+    }:
+        return ToolCall("open_school_site", {})
+    if normalized in {"open games", "open puzzles", "open games and puzzles", "open showcase"}:
+        return ToolCall("open_showcase", {"tab": "sudoku"})
+    if normalized in {"play tic tac toe", "start tic tac toe", "open tic tac toe", "play tictactoe"}:
+        return ToolCall("open_showcase", {"tab": "tic"})
+    if normalized in {"open sudoku solver", "open sudoku", "solve sudoku"}:
+        return ToolCall("open_showcase", {"tab": "sudoku"})
     match = APP_PATTERN.fullmatch(normalized)
     if match and match[1].strip() in APPS:
         return ToolCall("open_app", {"app": match[1].strip()})
